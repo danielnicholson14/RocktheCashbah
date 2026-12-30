@@ -18,15 +18,15 @@ const catOptions=(sel,all)=>{const g={};for(const [c] of CATS)(g[BUCKET[c]]??=[]
 const nm=i=>cfg().names?.[i]||['You','Your partner'][i],accts=()=>D.config.accounts?.list||[];
 const GN={fixed:'Fixed bills',everyday:'Everyday needs',optional:'Flexible',oneoff:'One-offs'};
 // ---- state ----
-const APP_VERSION='6',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
+const APP_VERSION='7',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
 const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]==v)?v:'home'};
 const cfg=()=>D.config.main||{};
 const target=c=>cfg().targets?.[c]??(catList().find(x=>x.n==c)?.was||[]).map(w=>cfg().targets?.[w]).find(v=>v!=null)??CATS.find(x=>x[0]==c)?.[1]??0;
 const merch=t=>t.toUpperCase().replace(/[*#]\S*/g,'').replace(/\d{3,}\S*/g,'').replace(/\s+/g,' ').trim().slice(0,22);
 function derive(){setup();
-  const ov=(D.config.overrides?.list||[]).map(o=>({...o,c:ALIAS[o.c]||o.c})).filter(o=>GROUP[o.c]),one=Object.fromEntries(ov.filter(o=>o.id).map(o=>[o.id,o.c])),mm=Object.fromEntries(ov.filter(o=>o.m).map(o=>[o.m,o.c]));
+  const ov=(D.config.overrides?.list||[]).map(o=>({...o,c:ALIAS[o.c]||o.c})).filter(o=>GROUP[o.c]),one=Object.fromEntries(ov.filter(o=>o.id).map(o=>[o.id,o.c])),mm=Object.fromEntries(ov.filter(o=>o.m).map(o=>[o.m,o.c])),pa=Object.fromEntries(ov.filter(o=>o.p).map(o=>[o.p+'|'+o.a,o.c]));
   T=[];const cov={};
-  for(const [id,b] of Object.entries(D.tx)){(b.rows||[]).forEach((r,i)=>{const key=id+'/'+i;T.push({...r,man:!!b.manual,id:key,k:b.acct,c:one[key]||mm[merch(r.t)]||categorize(r.t,r.a),m:r.d.slice(0,7)})});
+  for(const [id,b] of Object.entries(D.tx)){(b.rows||[]).forEach((r,i)=>{const key=id+'/'+i;T.push({...r,man:!!b.manual,id:key,k:b.acct,c:one[key]||pa[merch(r.t)+'|'+r.a]||mm[merch(r.t)]||categorize(r.t,r.a),m:r.d.slice(0,7)})});
     if(b.manual)continue;const c=cov[b.acct]??={from:b.from,to:b.to};if(b.from<c.from)c.from=b.from;if(b.to>c.to)c.to=b.to}
   T.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const months=[...new Set(T.map(r=>r.m))].sort(),cs=Object.values(cov);
@@ -183,7 +183,7 @@ async function submitCat(){const l=copy(catList()),c=l.find(x=>x.n==S.cedit&&x.g
   const fresh=ws.filter(w=>!(c?.w||[]).includes(w));for(const x of l)if(x!=c&&x.w)x.w=x.w.filter(w=>!ws.includes(w));
   if(c){if(c.n!=n){c.was=[...(c.was||[]).filter(w=>w!=n),c.n];c.n=n}Object.assign(c,{b,g,w:ws})}else l.push({n,t,g,b,w:ws,add:true});
   // New words also win over earlier hand-made moves of the same charges.
-  const m=fresh.length?hits(fresh):[],ids=new Set(m.map(x=>x.id)),ks=new Set(m.map(x=>merch(x.t))),o0=D.config.overrides?.list||[];let ov=o0.filter(o=>!(o.id?ids.has(o.id):ks.has(o.m)));
+  const m=fresh.length?hits(fresh):[],ids=new Set(m.map(x=>x.id)),ks=new Set(m.map(x=>merch(x.t))),o0=D.config.overrides?.list||[];let ov=o0.filter(o=>!(o.id?ids.has(o.id):ks.has(o.m||o.p)));
   const tx=!c&&T.find(x=>x.id==S.ctx);if(tx&&!hits(ws).includes(tx))ov=ov.filter(o=>o.id!=tx.id).concat({id:tx.id,c:n});
   document.activeElement?.blur();if(await saveCats(l,ov.length!=o0.length||ov.some((o,i)=>o!=o0[i])?ov:null,c?'Category saved':`${n} added to ${b}`)){S.cedit=n;S.ctx='';S.open=b;render()}}
 // A fixes file ({"fixes":[{to,from:[],w:[],b,g,why,ask}]}) proposes better categories. Each one is shown first; nothing changes until Apply.
@@ -192,7 +192,7 @@ const fixList=()=>S.fix.map((f,i)=>({...f,i,l:fixHits(f)})).filter(f=>f.l.length
 const fixView=()=>{if(!S.fix)return '';const L=fixList(),on=L.filter(f=>S.fixOn[f.i]);return `<section class="band stackv" id="fixes"><h2>${L.length?`${L.length} suggested category fixes`:'Nothing left to fix'}</h2>${L.length?`<p>Untick any you disagree with. Nothing changes until you apply them.</p><div>${L.map(f=>`<label class="c"><input type="checkbox" data-fix="${f.i}"${S.fixOn[f.i]?' checked':''}><span><b>${h([...new Set(f.l.map(t=>t.t.replace(/\s+/g,' ')))].slice(0,3).join('; '))}</b><br>${fmt2(sum(f.l,t=>t.a))}, ${f.l.length} charge${f.l.length>1?'s':''}. ${h([...new Set(f.l.map(t=>t.c))].join(' and '))} → <b>${h(alias(f.to))}</b>${GROUP[alias(f.to)]?'':` (new, in ${h(f.b)})`}<br><span class="s">${h(f.why||'')}</span></span></label>`).join('')}</div>`:'<p>Every charge in this file is already where it should be, or you have moved it yourself.</p>'}<div class="row" style="justify-content:start">${L.length?`<button class="btn p" data-go="fixgo"${on.length?'':' disabled'}>Apply ${on.length} fix${on.length==1?'':'es'}</button>`:''}<button class="btn" data-go="fixno">Close</button></div></section>`};
 async function applyFixes(){const l=copy(catList()),drop=new Set(),o0=D.config.overrides?.list||[],L=fixList().filter(f=>S.fixOn[f.i]);
   for(const f of L){const n=alias(f.to);let c=l.find(x=>x.n==n);if(!c)l.push(c={n,t:0,g:f.g,b:f.b,w:[],add:true});c.w=[...new Set([...(c.w||[]),...f.w])];
-    const ids=new Set(f.l.map(t=>t.id)),ks=new Set(f.l.map(t=>merch(t.t))),from=f.from.map(alias);for(const o of o0)if(from.includes(alias(o.c))&&(o.id?ids.has(o.id):ks.has(o.m)))drop.add(o)}
+    const ids=new Set(f.l.map(t=>t.id)),ks=new Set(f.l.map(t=>merch(t.t))),from=f.from.map(alias);for(const o of o0)if(from.includes(alias(o.c))&&(o.id?ids.has(o.id):ks.has(o.m||o.p)))drop.add(o)}
   if(await saveCats(l,drop.size?o0.filter(o=>!drop.has(o)):null,`${L.length} fix${L.length==1?'':'es'} applied`))render()}
 V.register=()=>{const q=S.q.toLowerCase(),rs=T.filter(r=>(S.month=='avg'||r.m==S.month)&&inCat(r.c)&&(!S.acct||r.k==S.acct)&&(!q||r.t.toLowerCase().includes(q)||String(Math.abs(r.a)).includes(q)));
   const by={};for(const r of rs)if(S.cat||r.a>0&&!NOTSPEND.has(r.c))(by[merch(r.t)]??={n:0,v:0}).n++,by[merch(r.t)].v+=r.a;const top=Object.entries(by).sort((a,b)=>b[1].v-a[1].v).slice(0,6),mx=Math.max(top[0]?.[1].v||1,1);
@@ -252,8 +252,10 @@ async function files(l){try{imp=[...(imp||[])];for(const f of l){let r;if(/\.jso
 let tm;function toast(m,undo){const e=$('#toast');e.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{e.textContent='';undo()};e.append(b)}clearTimeout(tm);tm=setTimeout(()=>e.textContent='',undo?9000:4000)}
 async function save(f,ok,undo){try{await f();if(ok)toast(ok,undo);return true}catch(e){toast(e.message=='conflict'?'Another device changed this first. Showing the latest, so try again.':'That did not save. Check your connection and try again.');return false}}
 const setCfg=(id,o)=>db.doc('config/'+id).set(o),copy=o=>JSON.parse(JSON.stringify(o||{}));
-async function recat(id,c){const r=T.find(t=>t.id==id);if(!r||r.c==c)return;const before=copy(D.config.overrides);before.list??=[];const key=merch(r.t),same=T.filter(t=>merch(t.t)==key).length,all=!/E-TRANSFER|PAYPAL|TRANSFER (IN|OUT)|CHEQUE|ABM/.test(key)&&same>1;const nx=copy(before);nx.list=nx.list.filter(o=>all?o.m!=key:o.id!=id);nx.list.push(all?{m:key,c}:{id,c});
-  await save(()=>setCfg('overrides',nx),all?`All ${same} from ${key} moved to ${c}`:`Moved to ${c}`,()=>save(()=>setCfg('overrides',before),'Put back'))}
+// Most stores move together. PayPal charges all share one name, so those move together only when the amount matches too.
+async function recat(id,c){const r=T.find(t=>t.id==id);if(!r||r.c==c)return;const before=copy(D.config.overrides);before.list??=[];const key=merch(r.t),pp=key=='PAYPAL'&&r.a>0,group=T.filter(t=>merch(t.t)==key&&(!pp||t.a==r.a)),all=group.length>1&&(pp||!/E-TRANSFER|PAYPAL|TRANSFER (IN|OUT)|CHEQUE|ABM/.test(key)),ids=new Set(all?group.map(t=>t.id):[id]);
+  const nx=copy(before);nx.list=nx.list.filter(o=>o.id?!ids.has(o.id):!all||(pp?!(o.p==key&&o.a==r.a):o.m!=key));nx.list.push(!all?{id,c}:pp?{p:key,a:r.a,c}:{m:key,c});
+  await save(()=>setCfg('overrides',nx),all?`All ${group.length} from ${key}${pp?' at '+fmt2(r.a):''} moved to ${c}`:`Moved to ${c}`,()=>save(()=>setCfg('overrides',before),'Put back'))}
 // ---- render and events ----
 function render(){const A=document.activeElement;if(dirty&&A&&A.matches('main input:not([type=checkbox]):not([type=range]):not([type=file])')){return}dirty=false;
   $('#nav').innerHTML=VIEWS.filter(x=>x[1]).map(([a,b])=>`<a href="#${a}"${a==view()?' aria-current="page"':''}>${b}</a>`).join('');
