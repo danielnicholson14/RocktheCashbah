@@ -9,7 +9,8 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#0b0c0b,#f3f5f3);--soft:light-dark(#5b615d,#a3aaa5);--line:light-dark(#dfe3e0,#2c302d);--field:light-dark(#b8f5d0,#123524);--fieldink:light-dark(#0b0c0b,#c9f8db);--hot:light-dark(#c8323a,#ff7b7f);--pale:light-dark(#f3f5f3,#171a18)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b0c0b;--soft:#5b615d;--line:#dfe3e0;--field:#b8f5d0;--fieldink:#0b0c0b;--hot:#c8323a;--pale:#f3f5f3;--good:#3bb873;--ring:#1f9d5b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0d0c;--ink:#f3f5f3;--soft:#a3aaa5;--line:#2c302d;--field:#123524;--fieldink:#c9f8db;--hot:#ff7b7f;--pale:#171a18;--good:#4fd08a;--ring:#6fe3a1}}:root[data-theme=dark]{--bg:#0c0d0c;--ink:#f3f5f3;--soft:#a3aaa5;--line:#2c302d;--field:#123524;--fieldink:#c9f8db;--hot:#ff7b7f;--pale:#171a18;--good:#4fd08a;--ring:#6fe3a1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -29,7 +30,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 24px}.num{font-size:26px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
 .stackv{display:grid;gap:18px;align-content:start}.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-.bar{height:14px;background:var(--pale);display:flex;gap:2px;position:relative;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--ink)}.bar i:last-of-type{border-radius:0 4px 4px 0}.bar i.h{background:var(--hot)}.bar i.m{background:var(--soft)}.bar i.f{background:light-dark(#3bb873,#4fd08a)}
+.bar{height:14px;background:var(--pale);display:flex;gap:2px;position:relative;border-radius:0 4px 4px 0}.bar i{display:block;height:100%;background:var(--ink)}.bar i:last-of-type{border-radius:0 4px 4px 0}.bar i.h{background:var(--hot)}.bar i.m{background:var(--soft)}.bar i.f{background:var(--good)}
 .hz{display:grid;gap:5px;width:100%;text-align:start;background:none;border:0;padding:8px 0;color:inherit;font:inherit;cursor:pointer;min-height:44px}.hz:hover .n{text-decoration:underline}
 .n{font-weight:600}.hot{color:var(--hot);font-weight:600}
 button,.btn,input,select{font:inherit;color:inherit}
@@ -38,7 +39,7 @@ button,.btn,input,select{font:inherit;color:inherit}
 input,select{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);width:100%;font-size:16px}
 input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--ink)}input[type=range]{padding:0;border:0;accent-color:var(--ink)}
 label{display:grid;gap:4px;font-size:14px;font-weight:500}label.c{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:400;min-height:44px}
-:focus-visible{outline:3px solid light-dark(#1f9d5b,#6fe3a1);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 [hidden]{display:none!important}
 .find{display:grid;gap:6px;max-width:560px}#sqout:empty{display:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
@@ -57,7 +58,7 @@ svg{display:block;width:100%;height:300px;overflow:visible}svg text{font:13px In
 button.hz .n::after{content:" ›";color:var(--soft);font-weight:500}button.hz[aria-expanded=false] .n::after{content:" +"}button.hz[aria-expanded=true] .n::after{content:" −"}
 @media(max-width:760px){nav{width:100%;justify-content:space-between;gap:0}nav a{padding:11px 5px;font-size:13.5px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters label:first-child,.filters label:last-child{grid-column:1/-1}
 .reg thead{display:none}.reg tr{display:flex;flex-wrap:wrap;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.reg td{border:0;padding:0}.reg td:nth-child(1){order:3;flex:0 0 52px;color:var(--soft);font-size:14px}.reg td:nth-child(2){order:1;flex:1 1 calc(100% - 112px);overflow-wrap:anywhere}.reg td:nth-child(3){order:2;flex:0 0 100px;font-weight:600}.reg td:nth-child(4){order:4;flex:1}.reg td:nth-child(5){display:none}}
-.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0}label.btn{position:relative;display:inline-flex;align-items:center}label.btn:focus-within{outline:3px solid light-dark(#1f9d5b,#6fe3a1);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0}label.btn{position:relative;display:inline-flex;align-items:center}label.btn:focus-within{outline:3px solid var(--ring);outline-offset:2px}
 </style></head><body>
 <header><h1>CashBoard</h1><nav id="nav" aria-label="Views"></nav></header>
 <main id="main"><div class="band"><p>Loading your numbers…</p></div></main>

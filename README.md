@@ -10,7 +10,7 @@ A simple household money site: safety net, where money goes, upcoming bills, tra
 2. **Run `setup`.** Pick `setup` in the toolbar, press Run and approve access. The sync key appears in the execution log. Copy it.
 3. **Deploy.** Deploy > New deployment > Web app. Execute as: **Me**. Who has access: **Anyone**. Copy the link ending in `/exec`.
 4. **Turn on the site.** In this repository, Settings > Pages > Deploy from a branch > `main`, `/ (root)`. Pages on a private repository needs a paid GitHub plan. On a free plan the repository must be public.
-5. **Connect.** Open the site, paste the link and key, then choose your backup file. Repeat the link and key on each device. On a phone, use Add to Home Screen.
+5. **Connect.** Open the site, paste the link and key, then choose your backup file. On other devices, paste a setup code from Update > Copy setup code. On a phone, use Add to Home Screen.
 
 Anyone holding both the link and the key can read and change everything. If the key leaks, run `newKey` in Apps Script and reconnect your devices. The key is saved in the browser, where other sites on the same `github.io` address can read it, so only host pages you trust there.
 
