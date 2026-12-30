@@ -21,6 +21,6 @@ Anyone holding both the link and the key can read and change everything. If the 
 
 ## Changing the code
 
-- `app.js` views and import, `store.js` sheet connection, `rules.js` generic categories, `apps-script/Code.gs` backend.
+- `app.js` views (including the Afford what-if tab) and import, `store.js` sheet connection, `rules.js` generic categories, `apps-script/Code.gs` backend.
 - After a change, raise `VERSION` in `sw.js` and `APP_VERSION` in `app.js`. After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version, which keeps the same link.
 - Backend test: `node tests/backend.test.js`.
