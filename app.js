@@ -20,7 +20,7 @@ const catOptions=(sel,all)=>{const g={};for(const [c] of CATS)(g[BUCKET[c]]??=[]
 const nm=i=>cfg().names?.[i]||['You','Your partner'][i],accts=()=>D.config.accounts?.list||[];
 const GN={fixed:'Fixed bills',everyday:'Everyday needs',optional:'Flexible',oneoff:'One-offs'};
 // ---- state ----
-const APP_VERSION='8',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
+const APP_VERSION='9',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
 const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]==v)?v:'home'};
 const cfg=()=>D.config.main||{};
 const target=c=>cfg().targets?.[c]??(catList().find(x=>x.n==c)?.was||[]).map(w=>cfg().targets?.[w]).find(v=>v!=null)??CATS.find(x=>x[0]==c)?.[1]??0;
