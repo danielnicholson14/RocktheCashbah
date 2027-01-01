@@ -8,7 +8,10 @@ const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMon
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0);
 const VIEWS=[['home','Home'],['spending','Spending'],['afford','Afford'],['register','Register'],['bills','Bills'],['goals','Goals'],['update','Update'],['risks','']];
 let CATS=[],RULES=[],NOTSPEND=new Set(),GROUP={},BUCKET={},ALIAS={};
-const categorize=(t,a)=>{t=t.toUpperCase();if((/E-TRANSFER/.test(t)||a<0&&/PAYPAL/.test(t))&&!RULES.some(r=>r.first&&r.x.test(t)))return 'E-transfers, net';return RULES.find(r=>r.x.test(t))?.c||'Everything else'};
+// Bank downloads put the kind of payment in front of the name ("INTERNET BILL PAYMENT HYDRO"). PDF statements don't. Dropping it lets both match the same rules and group together.
+const KIND=/^(INTERNET BILL PAYMENT|MISCELLANEOUS PAYMENTS?|EFT (DEBIT|CREDIT)|PAYROLL DEPOSIT|INVESTMENTS?|LOANS?|MORTGAGE)\s+(?=\S)/i;
+const clean=t=>{t=t.trim();return KIND.test(t)?t.replace(KIND,'').replace(/(\S)\s+CHEQUE$/i,'$1'):t};
+const categorize=(t,a)=>{t=t.toUpperCase();if((/E-TRANSFER/.test(t)||a<0&&/PAYPAL/.test(t))&&!RULES.some(r=>r.first&&r.x.test(t)))return 'E-transfers, net';return (RULES.find(r=>r.x.test(clean(t)))||RULES.find(r=>r.x.test(t)))?.c||'Everything else'};
 // A category can carry its earlier names (was) and words (w) that pull matching charges into it.
 const catList=()=>D.config.cats?.list||DEFAULT_CATS,esc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function setup(){CATS=catList().map(c=>[c.n,c.t,c.g]);ALIAS={};for(const c of catList())for(const w of c.was||[])ALIAS[w]=c.n;for(const c of CATS)delete ALIAS[c[0]];NOTSPEND=new Set(CATS.filter(c=>c[2]=='none').map(c=>c[0]));GROUP=Object.fromEntries(CATS.map(c=>[c[0],c[2]]));BUCKET=Object.fromEntries(catList().map(c=>[c.n,c.b||c.n]));
@@ -28,7 +31,7 @@ const lastBal=n=>C.snaps.map(q=>q.bal?.[n]).filter(v=>v!=null).at(-1);
 const nm=i=>cfg().names?.[i]||['You','Your partner'][i],accts=()=>D.config.accounts?.list||[];
 const GN={fixed:'Fixed bills',everyday:'Everyday needs',optional:'Flexible',oneoff:'One-offs'};
 // ---- state ----
-const APP_VERSION='12',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
+const APP_VERSION='13',db=Store;let ready=false,D={tx:{},snaps:{},actions:{},config:{}},S={month:'avg',cat:'',q:'',sq:'',sall:false,fix:null,fixOn:[],acct:'',who:'',extras:true,tfsa:false,invest:3000,extra:0,renew:null,draft:{},limit:60,open:'',afford:''},imp=null,dirty=false,T=[],C={};
 const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]==v)?v:'home'};
 const cfg=()=>D.config.main||{};
 const target=c=>cfg().targets?.[c]??(catList().find(x=>x.n==c)?.was||[]).map(w=>cfg().targets?.[w]).find(v=>v!=null)??CATS.find(x=>x[0]==c)?.[1]??0;
@@ -38,8 +41,10 @@ function derive(){setup();
   const sav=new Set(accts().filter(a=>quiet(a.type)).map(a=>a.name)),MOVE='Transfers and card payments';
   // In a savings account, interest is income and an unrecognized line is money moving between your own accounts.
   const saved=(t,a)=>{const c=categorize(t,a);return a<0&&/INTEREST/i.test(t)&&GROUP.Income?'Income':c=='Everything else'&&GROUP[MOVE]?MOVE:c};
+  // A change saved under only the kind of payment would move every bill, so it is not used.
+  const VAGUE=/^(INTERNET BILL PAYMENT|MISCELLANEOUS PAYMENTS?)$/;
   T=[];const cov={};
-  for(const [id,b] of Object.entries(D.tx)){(b.rows||[]).forEach((r,i)=>{const key=id+'/'+i;T.push({...r,man:!!b.manual,id:key,k:b.acct,byHand:!!(one[key]||pa[merch(r.t)+'|'+r.a]||mm[merch(r.t)]),c:one[key]||pa[merch(r.t)+'|'+r.a]||mm[merch(r.t)]||(sav.has(b.acct)?saved(r.t,r.a):categorize(r.t,r.a)),m:r.d.slice(0,7)})});
+  for(const [id,b] of Object.entries(D.tx)){(b.rows||[]).forEach((r,i)=>{const key=id+'/'+i,t=clean(r.t),hand=one[key]||[t,r.t].map(merch).map(n=>pa[n+'|'+r.a]||(VAGUE.test(n)?'':mm[n])).find(Boolean);T.push({...r,t,man:!!b.manual,id:key,k:b.acct,byHand:!!hand,c:hand||(sav.has(b.acct)?saved(r.t,r.a):categorize(r.t,r.a)),m:r.d.slice(0,7)})});
     if(b.manual)continue;const c=cov[b.acct]??={from:b.from,to:b.to};if(b.from<c.from)c.from=b.from;if(b.to>c.to)c.to=b.to}
   T.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const months=[...new Set(T.map(r=>r.m))].sort(),types={};for(const a of new Set([...Object.keys(cov),...accts().map(a=>a.name)]))types[a]=accts().find(x=>x.name==a)?.type||(T.some(t=>t.k==a&&t.c=='Income')?'chequing':'card');
