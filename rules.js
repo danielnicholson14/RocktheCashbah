@@ -11,6 +11,7 @@ const DEFAULT_CATS = [
 
 const DEFAULT_RULES = [
   ['^TRANSFER (IN|OUT)|PAYMENT (RECEIVED|THANK YOU)|^PAYMENT - THANK', 'Transfers and card payments'],
+  ['INTERNET (BANKING )?TRANSFER|ONLINE TRANSFER|FUNDS TRANSFER|^TRANSFER (TO|FROM)\\b', 'Transfers and card payments'],
   ['WEALTHSIMPLE|QUESTRADE', 'Investing'], ['PAYROLL', 'Income'],
   ['INTEREST|\\bNSF\\b|OVERDRAFT|SERVICE CHARGE', 'Fees and interest'],
   ['PETRO|SHELL |ESSO|COSTCO GAS|PARKING', 'Gas and parking'],
